@@ -1,3 +1,5 @@
+> **Pathways Lead:** `lead_0mxau11uh58c35276ddc44896` — case `tradeoffs`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxau11uh58c35276ddc44896
+
 # How Bitcoin's post-quantum proposals interact across the five Pathways cases
 
 **Bounty:** `mxanintqe19dc38968c5` — "Map how Bitcoin's post-quantum proposals interact across the five Pathways cases", 10,000 sats, closes 2026-12-18T17:00Z.
