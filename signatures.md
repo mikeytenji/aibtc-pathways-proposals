@@ -1,3 +1,5 @@
+> **Pathways Lead:** `lead_0mxatlgmbbc8ca8f60fc93296` — case `signatures`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxatlgmbbc8ca8f60fc93296
+
 # Pathways case `signatures` — Proposal: "P2MR + SHRINCS-first"
 
 - **Pathway name:** P2MR + SHRINCS-first
