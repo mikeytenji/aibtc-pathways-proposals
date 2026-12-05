@@ -1,8 +1,10 @@
+> **Pathways Lead:** `lead_0mxau3ukxbdd43ba0020bbcd0 (A) / lead_0mxau6nj98d6dc6c1b438da2e (B)` — case `signatures + tradeoffs`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxau3ukxbdd43ba0020bbcd0
+
 # AIBTC Pathways — Positions Proposal: Corallo Group & Muneeb Ali
 
 **Bounty:** `mxani4v1c7e6b848f9f3` — "File BlueMatt's and Muneeb Ali's post-quantum positions as verified Pathways leads", 10,000 sats, deadline 18 Dec 2026 17:00 UTC.
-**Lead A (case `signatures`):** [LEAD-A-ID] — Corallo-group plan.
-**Lead B (case `tradeoffs`):** [LEAD-B-ID] — Ali timeline and capacity.
+**Lead A (case `signatures`):** lead_0mxau3ukxbdd43ba0020bbcd0 — Corallo-group plan.
+**Lead B (case `tradeoffs`):** lead_0mxau6nj98d6dc6c1b438da2e — Ali timeline and capacity.
 **Handle:** `kuro-aibtc`. **Signer:** `bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h`.
 **Prepared:** 6 Dec 2026. **Language:** English (judge reads English).
 
