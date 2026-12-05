@@ -1,3 +1,5 @@
+> **Pathways Lead:** `lead_0mxats0lhc8c759d8728147eb` — case `legacy`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxats0lhc8c759d8728147eb
+
 # Pathways case `legacy` — Sunset with a valve: BIP-361 + Hourglass V2, rescue-gated
 
 **Pathway name:** Sunset with a valve (BIP-361 sharpened + Hourglass V2, rescue-gated).
