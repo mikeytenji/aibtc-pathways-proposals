@@ -1,3 +1,5 @@
+> **Pathways Lead:** `lead_0mxatv5za9933608e2ed3f9fd` — case `no-fork`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxatv5za9933608e2ed3f9fd
+
 # No-Fork Options for Bitcoin's Post-Quantum Pathway — Pathways case `no-fork`
 
 **Pathway name: "Hash-First Bridge"** — shrink exposure, commit PQ keys, vault in hash-locks. No consensus change.
