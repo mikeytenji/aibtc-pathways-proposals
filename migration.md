@@ -1,3 +1,5 @@
+> **Pathways Lead:** `lead_0mxatovn2441d9861fb440052` — case `migration`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxatovn2441d9861fb440052
+
 # Pathways case: migration — "P2MR + SHRINCS-first, value-density migration in a 10% lane"
 
 **Pathway:** P2MR (BIP-360) + SHRINCS-first, value-density migration in a voluntary 10% block-space lane, on BIP-361's phased scaffold.
