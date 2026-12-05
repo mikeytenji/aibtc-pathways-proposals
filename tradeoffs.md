@@ -1,3 +1,5 @@
+> **Pathways Lead:** `lead_0mxaty8ol6f9f176c8b2bff66` — case `tradeoffs`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (5 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxaty8ol6f9f176c8b2bff66
+
 # Pathways case "tradeoffs" — Proposal: "P2MR + SHRINCS-first, two-fork, canary-gated"
 
 **Pathway:** Ship the carrier first (BIP-360 P2MR, late 2028), then the signature (SHRINCS-first PQ opcode, 2029–2030), then migrate exposed coins first inside a 2-year window, then sunset legacy signatures on BIP-361's clock (Phase A ~2031, Phase B ~2033–2034). One decision per item below; every number carries its source and its reproduction steps, or is marked as the author's estimate with stated assumptions. All scheme sizes, BIP-360/361 facts, and the house pathway follow the shared research base (RESEARCH-BASE.md); where this proposal adds a number, the source is named inline.
