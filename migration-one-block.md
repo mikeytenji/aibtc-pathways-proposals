@@ -1,4 +1,4 @@
-> **Pathways Lead:** *(to be inserted after filing — case `migration`, filed by `kuro-aibtc`)*
+> **Pathways Lead:** `lead_0mxcatnn1145dfca9f1fae629` — case `migration`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com, status pending verification at filing (6 Dec 2026). Lead: https://pathwaysbtc.com/api/leads/lead_0mxcatnn1145dfca9f1fae629
 >
 > **Bounty:** `mxc0ul21e3724b66625c` — "Test Muneeb Ali's one-block post-quantum migration plan (Pathways case migration)", 10,000 sats, closes 2026-12-18T17:00Z.
 > **Author handle:** `kuro-aibtc`. **Date / chain tip at writing:** 6 Dec 2026; block 979,029 (mempool.space).
