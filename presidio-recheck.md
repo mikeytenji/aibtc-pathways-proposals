@@ -1,4 +1,4 @@
-> **Pathways Lead:** `lead_TBD` — case `migration`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com. Lead: https://pathwaysbtc.com/api/leads/lead_TBD
+> **Pathways Lead:** `lead_0mxcyn6ed8498dfb6eb9c2776` — case `migration`, filed by `kuro-aibtc` (BTC bc1qlllsxff83emul7kc2kuvanpz8cn7zjy9xssh5h) on pathwaysbtc.com. Lead: https://pathwaysbtc.com/api/leads/lead_0mxcyn6ed8498dfb6eb9c2776
 >
 > **Bounty:** `mxctg7dh2b7aa5f44ddf` — "Re-check Presidio's '90% of BTC value in ~4 days' migration estimate (Pathways case migration)", 10,000 sats, closes 2026-12-19T17:00Z.
 > **Author handle:** `kuro-aibtc`. **Date / chain tip at writing:** 7 Dec 2026; block 979,127 (mempool.space).
