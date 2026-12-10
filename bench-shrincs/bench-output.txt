@@ -1,0 +1,339 @@
+bench-output.txt — RAW, unedited console output of every benchmark run
+Generated 2026-12-10. Each section is the verbatim content of the named log file.
+DO NOT edit: re-run ./bench-verify.sh to regenerate.
+
+======================================================================
+SECTION: 0. Environment, versions, commit hashes
+FILE: environment.log
+======================================================================
+=== uname ===
+Linux htch-runtime 7.0.0-56-generic #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+=== lscpu ===
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               AuthenticAMD
+Model name:                              AMD EPYC 9D25 126-Core Processor
+CPU family:                              26
+Model:                                   17
+Thread(s) per core:                      1
+Core(s) per socket:                      4
+Socket(s):                               1
+Stepping:                                0
+BogoMIPS:                                2995.50
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid extd_apicid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core cpuid_fault ssbd perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 clzero xsaveerptr wbnoinvd arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid movdiri movdir64b fsrm avx512_vp2intersect flush_l1d arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               96 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                2 MiB (2 instances)
+L3 cache:                                32 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Not affected
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Not affected
+Vulnerability Spec rstack overflow:      Mitigation; IBPB on VMEXIT only
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP disabled; PBRSB-eIBRS Not affected; BHI Not affected
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Mitigation; Clear CPU buffers
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+=== free -h ===
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       7.3Gi       201Mi        75Mi       797Mi       532Mi
+Swap:          1.0Gi       479Mi       544Mi
+=== compilers ===
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3
+=== libsecp256k1 ===
+0.2.0
+Package: libsecp256k1-dev
+Source: libsecp256k1
+Version: 0.2.0-2
+=== OpenSSL ===
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+=== git SHRINCS repos ===
+5a6878a03bb9e7be713b310f3d7ca31d8a05ec14
+2026-12-09 19:10:14 -0600 Merge pull request #151 from SHRINCS/shape-byte-rework
+e33b4a62a686330f68b043e1c75ff70deeb8db71
+2026-12-08 00:32:12 -0300 Merge pull request #4 from Yudis-bit/fix/flake-devshell-deps
+=== rustc ===
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+name = "shrincs"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+
+======================================================================
+SECTION: 1. SHRINCS Python reference — unit tests (pre-existing failure, see BENCH-RESULTS.md)
+FILE: shrincs_unit_tests.log
+======================================================================
+..E...............
+======================================================================
+ERROR: test_wots_c_prf_distinguishes_every_tree_structure (tests.unit.test_addresses.AddressSerializationTest.test_wots_c_prf_distinguishes_every_tree_structure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/shrincs-bip/tests/unit/test_addresses.py", line 189, in test_wots_c_prf_distinguishes_every_tree_structure
+    WotsCPrf(height=7, index=1, tree_shape=shape, tree_depth=depth, chain_index=3).to_bytes()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'WotsCPrf' object has no attribute 'to_bytes'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.017s
+
+FAILED (errors=1)
+
+======================================================================
+SECTION: 2. SHRINCS Python reference — integration tests (21 tests, re-run)
+FILE: shrincs_integration_tests.log
+======================================================================
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 302.847s
+
+OK
+
+======================================================================
+SECTION: 3. libshrincs C library — own test suite (SHA-256 KATs + WOTS+C vectors)
+FILE: libshrincs_tests.log
+======================================================================
+libshrincs (WOTS+C, SHA-256)
+sha256
+  test_sha256_empty            ... ok
+  test_sha256_abc              ... ok
+  test_sha256_cavs_short       ... ok (65 vectors)
+  test_sha256_cavs_long        ... ok (64 vectors)
+wots+c (grinding / constant-sum Winternitz)
+  test_wots_kat_reference      ... ok (33 cases, 4 more outside what the C implements)
+  test_wots_self_roundtrip     ... ok
+  test_wots_msg_all_zero       ... ok
+  test_wots_msg_all_ff         ... ok
+  test_wots_sign_twice         ... ok
+  test_wots_tamper_msg         ... ok
+  test_wots_tamper_sig         ... ok
+  test_wots_tamper_counter     ... ok
+  test_wots_tamper_pk_seed     ... ok
+  test_wots_wrong_index        ... ok
+  test_wots_wrong_height       ... ok
+all tests passed
+
+======================================================================
+SECTION: 4. bench_shrincs.py — Python reference verify timings + compression counts + hashlib calibration
+FILE: bench_shrincs_run1.log
+======================================================================
+== environment ==
+python: 3.12.3
+hashlib.sha256 backend: OpenSSL ?
+shrincs-bip dir: /tmp/shrincs-bip
+meta STATEFUL verify compressions min/max: 255 509
+meta STATELESS verify compressions min/max: 467 2792
+meta STATEFUL sig size depth1/depth255: 548 4619
+
+keygen (fresh os.urandom seed, UXMSS depth 255): 2.9 s  sk=82 B pk=48 B
+
+stateful sign state_ctr=0: 0.98 s  sig_len=548 B (expect 548)
+[stateful-min depth1] sig_len=548 B  n=200
+  median=1.569 ms  mean=1.574 ms  min=1.553 ms  p10=1.562 ms  p90=1.598 ms
+  median ns/byte = 2863.3  mean ns/byte = 2872.0
+  sha256 calls/verify = 245.0  compressions/verify = 498.0
+  spec-model compressions for this case: see meta (stateful 255..509, stateless <=2792)
+
+stateful sign state_ctr=255: 0.87 s  sig_len=4619 B (expect 4619)
+[stateful-max depth255] sig_len=4619 B  n=50
+  median=3.638 ms  mean=5.678 ms  min=3.251 ms  p10=3.272 ms  p90=9.319 ms
+  median ns/byte = 787.7  mean ns/byte = 1229.2
+  sha256 calls/verify = 499.0  compressions/verify = 1006.0
+  spec-model compressions for this case: see meta (stateful 255..509, stateless <=2792)
+
+stateless sign state_ctr=None: 12.61 s  sig_len=5777 B (expect 5777)
+[stateless] sig_len=5777 B  n=100
+  median=11.141 ms  mean=12.192 ms  min=10.921 ms  p10=11.017 ms  p90=15.182 ms
+  median ns/byte = 1928.5  mean ns/byte = 2110.4
+  sha256 calls/verify = 1633.0  compressions/verify = 3313.0
+  spec-model compressions for this case: see meta (stateful 255..509, stateless <=2792)
+
+== SHA-256 throughput calibration (hashlib / OpenSSL, single thread) ==
+  input    64 B:   1297.6 ns/call (2 compression(s)) ->   648.8 ns/compression
+  input   128 B:   1738.0 ns/call (3 compression(s)) ->   579.3 ns/compression
+  input  1024 B:   2132.8 ns/call (17 compression(s)) ->   125.5 ns/compression
+  1 MiB blocks: 0.60 GB/s  (1.74 ms per 1 MiB)
+
+wrote bench_shrincs_results.json
+DONE
+
+======================================================================
+SECTION: 5. call_histogram.py — SHA-256 call-size histogram per verify
+FILE: call_histogram_run1.log
+======================================================================
+[stateful-min depth1] sig_len=548 calls=245 compressions=498
+  input   73 B x     1  (2 compr each)
+  input  102 B x   240  (2 compr each)
+  input  107 B x     1  (2 compr each)
+  input  116 B x     1  (2 compr each)
+  input  118 B x     1  (2 compr each)
+  input  598 B x     1  (10 compr each)
+
+[stateful-max depth255] sig_len=4619 calls=499 compressions=1006
+  input   73 B x     1  (2 compr each)
+  input  102 B x   240  (2 compr each)
+  input  107 B x     1  (2 compr each)
+  input  116 B x     1  (2 compr each)
+  input  118 B x   255  (2 compr each)
+  input  598 B x     1  (10 compr each)
+
+[stateless] sig_len=5777 calls=1603 compressions=3253
+  input   68 B x     1  (2 compr each)
+  input   98 B x     1  (2 compr each)
+  input  102 B x  1420  (2 compr each)
+  input  118 B x   175  (2 compr each)
+  input  246 B x     1  (4 compr each)
+  input  646 B x     5  (11 compr each)
+
+
+======================================================================
+SECTION: 6. bench_schnorr.c — BIP-340 Schnorr verify, N=20000
+FILE: bench_schnorr_run1.log
+======================================================================
+BIP-340 Schnorr verify benchmark (libsecp256k1)
+sig_len=64 B  msg_len=32 B  N=20000  single-threaded
+median=58297 ns  mean=125235.4 ns  min=57797 ns  p10=58117 ns  p90=68212 ns
+median ns/byte (per 64-B sig) = 910.9
+mean   ns/byte (per 64-B sig) = 1956.8
+verifies/sec (median) = 17154
+
+======================================================================
+SECTION: 7. bench_schnorr.c — BIP-340 Schnorr verify, N=50000 (repeat)
+FILE: bench_schnorr_run2.log
+======================================================================
+BIP-340 Schnorr verify benchmark (libsecp256k1)
+sig_len=64 B  msg_len=32 B  N=50000  single-threaded
+median=60151 ns  mean=95025.2 ns  min=59269 ns  p10=59729 ns  p90=87742 ns
+median ns/byte (per 64-B sig) = 939.9
+mean   ns/byte (per 64-B sig) = 1484.8
+verifies/sec (median) = 16625
+
+======================================================================
+SECTION: 8. bench_sha256.c — OpenSSL SHA-256 one-shot calibration
+FILE: bench_sha256_run1.log
+======================================================================
+SHA-256 C calibration (OpenSSL SHA256 one-shot, single thread)
+input    64 B:    664.3 ns/call  (2 compression(s)) ->   332.2 ns/compression  throughput 96 MB/s
+  (digest head cc73, checksum guard)
+input   112 B:    662.0 ns/call  (2 compression(s)) ->   331.0 ns/compression  throughput 169 MB/s
+  (digest head 6365, checksum guard)
+input   128 B:    731.1 ns/call  (3 compression(s)) ->   243.7 ns/compression  throughput 175 MB/s
+  (digest head 349d, checksum guard)
+input   534 B:   1140.7 ns/call  (9 compression(s)) ->   126.7 ns/compression  throughput 468 MB/s
+  (digest head c0ac, checksum guard)
+input  1024 B:   1689.4 ns/call  (17 compression(s)) ->    99.4 ns/compression  throughput 606 MB/s
+  (digest head e8fb, checksum guard)
+input 65536 B:  71792.9 ns/call  (1025 compression(s)) ->    70.0 ns/compression  throughput 913 MB/s
+  (digest head 9440, checksum guard)
+
+======================================================================
+SECTION: 9. bench_sha256_lib.c — libshrincs plain-C SHA-256 per-call costs
+FILE: bench_sha256_lib_run1.log
+======================================================================
+libshrincs shrincs_sha256() one-shot cost, single thread
+  input   68 B:    919.1 ns/call (2 compr) ->   459.5 ns/compression
+  input   73 B:    888.4 ns/call (2 compr) ->   444.2 ns/compression
+  input   98 B:    878.2 ns/call (2 compr) ->   439.1 ns/compression
+  input  102 B:    876.1 ns/call (2 compr) ->   438.0 ns/compression
+  input  107 B:    891.4 ns/call (2 compr) ->   445.7 ns/compression
+  input  116 B:    892.1 ns/call (2 compr) ->   446.1 ns/compression
+  input  118 B:    877.6 ns/call (2 compr) ->   438.8 ns/compression
+  input  246 B:   1696.6 ns/call (4 compr) ->   424.2 ns/compression
+  input  598 B:   4083.9 ns/call (10 compr) ->   408.4 ns/compression
+  input  646 B:   4433.4 ns/call (11 compr) ->   403.0 ns/compression
+  (digest guard c9e2)
+
+======================================================================
+SECTION: 10. bench_stateful_c.c — full current-spec stateful verify in C, -O2
+FILE: bench_stateful_c_run1.log
+======================================================================
+SHRINCS stateful verify in C (current spec, libshrincs primitives)
+pk=48 B  msg=32 B  ctx=0 B  single-threaded
+[libshrincs sha256, 102-B input = 2 compressions] 872.6 ns/call -> 436.3 ns/compression
+[libshrincs sha256, 598-B input = 10 compressions] 3995.1 ns/call -> 399.5 ns/compression
+  (digest guard 0c64)
+[libshrincs wots_c_pubkey_from_sig (old-spec grind, 514-B WOTS+C sig)] sig_len=514 B  n=20000
+  median=220631 ns (0.221 ms)  mean=229342.6 ns  min=217997 ns  p10=218588 ns  p90=232008 ns
+  median ns/byte = 429.2  mean ns/byte = 446.2
+  verifies/sec (median) = 4532
+[stateful-min depth1 (C, current spec)] sig_len=548 B  n=20000
+  median=225948 ns (0.226 ms)  mean=235822.0 ns  min=221462 ns  p10=224247 ns  p90=237546 ns
+  median ns/byte = 412.3  mean ns/byte = 430.3
+  verifies/sec (median) = 4426
+[stateful-max depth255 (C, current spec)] sig_len=4619 B  n=20000
+  median=457756 ns (0.458 ms)  mean=464383.5 ns  min=442373 ns  p10=448412 ns  p90=481982 ns
+  median ns/byte = 99.1  mean ns/byte = 100.5
+  verifies/sec (median) = 2185
+CROSS-VALIDATION: both C verifies agree with the Python reference (same fixtures).
+
+======================================================================
+SECTION: 11. bench_stateful_c.c — full current-spec stateful verify in C, -O2 -march=native
+FILE: bench_stateful_c_native_run1.log
+======================================================================
+SHRINCS stateful verify in C (current spec, libshrincs primitives)
+pk=48 B  msg=32 B  ctx=0 B  single-threaded
+[libshrincs sha256, 102-B input = 2 compressions] 840.6 ns/call -> 420.3 ns/compression
+[libshrincs sha256, 598-B input = 10 compressions] 3831.8 ns/call -> 383.2 ns/compression
+  (digest guard 0c64)
+[libshrincs wots_c_pubkey_from_sig (old-spec grind, 514-B WOTS+C sig)] sig_len=514 B  n=20000
+  median=206760 ns (0.207 ms)  mean=219848.8 ns  min=205989 ns  p10=206430 ns  p90=225318 ns
+  median ns/byte = 402.3  mean ns/byte = 427.7
+  verifies/sec (median) = 4837
+[stateful-min depth1 (C, current spec)] sig_len=548 B  n=20000
+  median=205698 ns (0.206 ms)  mean=212338.1 ns  min=204947 ns  p10=205398 ns  p90=224126 ns
+  median ns/byte = 375.4  mean ns/byte = 387.5
+  verifies/sec (median) = 4861
+[stateful-max depth255 (C, current spec)] sig_len=4619 B  n=20000
+  median=422854 ns (0.423 ms)  mean=439549.7 ns  min=408573 ns  p10=411938 ns  p90=475663 ns
+  median ns/byte = 91.5  mean ns/byte = 95.2
+  verifies/sec (median) = 2365
+CROSS-VALIDATION: both C verifies agree with the Python reference (same fixtures).
+
+======================================================================
+SECTION: 12. bench-rs — Rust shrincs 0.2.0 verify of Python fixtures (stateful + stateless)
+FILE: bench_rs_run1.log
+======================================================================
+SHRINCS verify benchmark (Rust shrincs 0.2.0, crates.io), single-threaded
+fixtures: pk=48 B msg=32 B ctx=0 B sigs=548/4619/5777 B
+[stateful-min depth1 (Rust)] sig_len=548 B  n=20000
+  median=31457 ns (0.031 ms)  mean=32405 ns  min=30916 ns  p10=31367 ns  p90=31888 ns
+  median ns/byte = 57.4  mean ns/byte = 59.1
+  verifies/sec (median) = 31789
+[stateful-max depth255 (Rust)] sig_len=4619 B  n=20000
+  median=63285 ns (0.063 ms)  mean=66676 ns  min=61843 ns  p10=62904 ns  p90=72289 ns
+  median ns/byte = 13.7  mean ns/byte = 14.4
+  verifies/sec (median) = 15802
+[stateless (Rust)] sig_len=5777 B  n=2000
+  median=194241 ns (0.194 ms)  mean=202803 ns  min=193390 ns  p10=193731 ns  p90=215223 ns
+  median ns/byte = 33.6  mean ns/byte = 35.1
+  verifies/sec (median) = 5148
+native Rust keygen (UXMSS depth 255): 54.185544ms
+native Rust round-trip: keygen+sign+verify OK (548/4619/5777 B sigs)
+CROSS-VALIDATION: Rust crate verifies all Python-reference fixtures.
+
+======================================================================
+SECTION: 13. sha2speed — Rust sha2 crate SHA-256 micro-benchmark
+FILE: sha2speed_run1.log
+======================================================================
+sha2 crate: input    102 B:    222.2 ns/call (2 compr) ->  111.1 ns/compr
+sha2 crate: input    118 B:    269.7 ns/call (2 compr) ->  134.8 ns/compr
+sha2 crate: input    598 B:   1080.9 ns/call (10 compr) ->  108.1 ns/compr
+sha2 crate: input  65536 B: 108620.6 ns/call (1025 compr) ->  106.0 ns/compr
