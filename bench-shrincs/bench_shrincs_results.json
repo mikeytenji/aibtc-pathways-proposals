@@ -1,0 +1,55 @@
+{
+  "results": {
+    "stateful_min": {
+      "label": "stateful-min depth1",
+      "sig_len": 548,
+      "n": 200,
+      "median_ns": 1569108.0,
+      "mean_ns": 1573878.695,
+      "min_ns": 1553148,
+      "p10_ns": 1562072,
+      "p90_ns": 1597505,
+      "median_ns_per_byte": 2863.3357664233577,
+      "mean_ns_per_byte": 2872.0414142335767,
+      "sha256_calls_per_verify": 245.0,
+      "compressions_per_verify": 498.0
+    },
+    "stateful_max": {
+      "label": "stateful-max depth255",
+      "sig_len": 4619,
+      "n": 50,
+      "median_ns": 3638475.0,
+      "mean_ns": 5677890.78,
+      "min_ns": 3250764,
+      "p10_ns": 3272126,
+      "p90_ns": 9318812,
+      "median_ns_per_byte": 787.7192032907556,
+      "mean_ns_per_byte": 1229.246759038753,
+      "sha256_calls_per_verify": 499.0,
+      "compressions_per_verify": 1006.0
+    },
+    "stateless": {
+      "label": "stateless",
+      "sig_len": 5777,
+      "n": 100,
+      "median_ns": 11141174.5,
+      "mean_ns": 12191927.9,
+      "min_ns": 10920614,
+      "p10_ns": 11016708,
+      "p90_ns": 15181633,
+      "median_ns_per_byte": 1928.539813051757,
+      "mean_ns_per_byte": 2110.425463043102,
+      "sha256_calls_per_verify": 1633.0,
+      "compressions_per_verify": 3313.0
+    }
+  },
+  "calibration": {
+    "input_64B_ns_per_call": 1297.59312,
+    "input_64B_ns_per_compression": 648.79656,
+    "input_128B_ns_per_call": 1738.01482,
+    "input_128B_ns_per_compression": 579.3382733333334,
+    "input_1024B_ns_per_call": 2132.80135,
+    "input_1024B_ns_per_compression": 125.45890294117648,
+    "large_block_GB_per_s": 0.6041266296139592
+  }
+}
