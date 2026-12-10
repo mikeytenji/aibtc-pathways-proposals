@@ -1,0 +1,12 @@
+libshrincs shrincs_sha256() one-shot cost, single thread
+  input   68 B:    919.1 ns/call (2 compr) ->   459.5 ns/compression
+  input   73 B:    888.4 ns/call (2 compr) ->   444.2 ns/compression
+  input   98 B:    878.2 ns/call (2 compr) ->   439.1 ns/compression
+  input  102 B:    876.1 ns/call (2 compr) ->   438.0 ns/compression
+  input  107 B:    891.4 ns/call (2 compr) ->   445.7 ns/compression
+  input  116 B:    892.1 ns/call (2 compr) ->   446.1 ns/compression
+  input  118 B:    877.6 ns/call (2 compr) ->   438.8 ns/compression
+  input  246 B:   1696.6 ns/call (4 compr) ->   424.2 ns/compression
+  input  598 B:   4083.9 ns/call (10 compr) ->   408.4 ns/compression
+  input  646 B:   4433.4 ns/call (11 compr) ->   403.0 ns/compression
+  (digest guard c9e2)
