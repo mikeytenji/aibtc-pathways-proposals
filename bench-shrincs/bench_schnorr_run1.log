@@ -1,0 +1,6 @@
+BIP-340 Schnorr verify benchmark (libsecp256k1)
+sig_len=64 B  msg_len=32 B  N=20000  single-threaded
+median=58297 ns  mean=125235.4 ns  min=57797 ns  p10=58117 ns  p90=68212 ns
+median ns/byte (per 64-B sig) = 910.9
+mean   ns/byte (per 64-B sig) = 1956.8
+verifies/sec (median) = 17154
