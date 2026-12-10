@@ -1,0 +1,14 @@
+..E...............
+======================================================================
+ERROR: test_wots_c_prf_distinguishes_every_tree_structure (tests.unit.test_addresses.AddressSerializationTest.test_wots_c_prf_distinguishes_every_tree_structure)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/shrincs-bip/tests/unit/test_addresses.py", line 189, in test_wots_c_prf_distinguishes_every_tree_structure
+    WotsCPrf(height=7, index=1, tree_shape=shape, tree_depth=depth, chain_index=3).to_bytes()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'WotsCPrf' object has no attribute 'to_bytes'
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.017s
+
+FAILED (errors=1)
