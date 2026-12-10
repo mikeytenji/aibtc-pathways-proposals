@@ -1,0 +1,18 @@
+SHRINCS stateful verify in C (current spec, libshrincs primitives)
+pk=48 B  msg=32 B  ctx=0 B  single-threaded
+[libshrincs sha256, 102-B input = 2 compressions] 840.6 ns/call -> 420.3 ns/compression
+[libshrincs sha256, 598-B input = 10 compressions] 3831.8 ns/call -> 383.2 ns/compression
+  (digest guard 0c64)
+[libshrincs wots_c_pubkey_from_sig (old-spec grind, 514-B WOTS+C sig)] sig_len=514 B  n=20000
+  median=206760 ns (0.207 ms)  mean=219848.8 ns  min=205989 ns  p10=206430 ns  p90=225318 ns
+  median ns/byte = 402.3  mean ns/byte = 427.7
+  verifies/sec (median) = 4837
+[stateful-min depth1 (C, current spec)] sig_len=548 B  n=20000
+  median=205698 ns (0.206 ms)  mean=212338.1 ns  min=204947 ns  p10=205398 ns  p90=224126 ns
+  median ns/byte = 375.4  mean ns/byte = 387.5
+  verifies/sec (median) = 4861
+[stateful-max depth255 (C, current spec)] sig_len=4619 B  n=20000
+  median=422854 ns (0.423 ms)  mean=439549.7 ns  min=408573 ns  p10=411938 ns  p90=475663 ns
+  median ns/byte = 91.5  mean ns/byte = 95.2
+  verifies/sec (median) = 2365
+CROSS-VALIDATION: both C verifies agree with the Python reference (same fixtures).
