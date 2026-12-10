@@ -1,0 +1,4 @@
+sha2 crate: input    102 B:    222.2 ns/call (2 compr) ->  111.1 ns/compr
+sha2 crate: input    118 B:    269.7 ns/call (2 compr) ->  134.8 ns/compr
+sha2 crate: input    598 B:   1080.9 ns/call (10 compr) ->  108.1 ns/compr
+sha2 crate: input  65536 B: 108620.6 ns/call (1025 compr) ->  106.0 ns/compr
