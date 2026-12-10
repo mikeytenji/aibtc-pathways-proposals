@@ -1,0 +1,13 @@
+SHA-256 C calibration (OpenSSL SHA256 one-shot, single thread)
+input    64 B:    664.3 ns/call  (2 compression(s)) ->   332.2 ns/compression  throughput 96 MB/s
+  (digest head cc73, checksum guard)
+input   112 B:    662.0 ns/call  (2 compression(s)) ->   331.0 ns/compression  throughput 169 MB/s
+  (digest head 6365, checksum guard)
+input   128 B:    731.1 ns/call  (3 compression(s)) ->   243.7 ns/compression  throughput 175 MB/s
+  (digest head 349d, checksum guard)
+input   534 B:   1140.7 ns/call  (9 compression(s)) ->   126.7 ns/compression  throughput 468 MB/s
+  (digest head c0ac, checksum guard)
+input  1024 B:   1689.4 ns/call  (17 compression(s)) ->    99.4 ns/compression  throughput 606 MB/s
+  (digest head e8fb, checksum guard)
+input 65536 B:  71792.9 ns/call  (1025 compression(s)) ->    70.0 ns/compression  throughput 913 MB/s
+  (digest head 9440, checksum guard)
