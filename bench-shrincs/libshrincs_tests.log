@@ -1,0 +1,19 @@
+libshrincs (WOTS+C, SHA-256)
+sha256
+  test_sha256_empty            ... ok
+  test_sha256_abc              ... ok
+  test_sha256_cavs_short       ... ok (65 vectors)
+  test_sha256_cavs_long        ... ok (64 vectors)
+wots+c (grinding / constant-sum Winternitz)
+  test_wots_kat_reference      ... ok (33 cases, 4 more outside what the C implements)
+  test_wots_self_roundtrip     ... ok
+  test_wots_msg_all_zero       ... ok
+  test_wots_msg_all_ff         ... ok
+  test_wots_sign_twice         ... ok
+  test_wots_tamper_msg         ... ok
+  test_wots_tamper_sig         ... ok
+  test_wots_tamper_counter     ... ok
+  test_wots_tamper_pk_seed     ... ok
+  test_wots_wrong_index        ... ok
+  test_wots_wrong_height       ... ok
+all tests passed
