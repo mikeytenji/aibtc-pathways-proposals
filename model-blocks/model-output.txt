@@ -1,0 +1,379 @@
+########## model-blocks.py ##########
+=== (1) BYTE-BY-BYTE WEIGHT ARITHMETIC (1 input) ===
+Non-witness: fixed 10 B (version 4 + counts 2 + locktime 4) = 40 WU;
+  input 41 B = 164 WU; output 43 B = 172 WU each. Witness 1 WU/B.
+P2TR               1-in/1-out   442 WU =   110.50 vB | 1-in/2-out   614 WU =   153.50 vB | serialized 1-in/2-out   203 B
+SHRINCS-stateful   1-in/1-out  1160 WU =   290.00 vB | 1-in/2-out  1332 WU =   333.00 vB | serialized 1-in/2-out   921 B
+ML-DSA-44          1-in/1-out  4144 WU =  1036.00 vB | 1-in/2-out  4316 WU =  1079.00 vB | serialized 1-in/2-out  3905 B
+SHRINCS-stateless  1-in/1-out  6389 WU =  1597.25 vB | 1-in/2-out  6561 WU =  1640.25 vB | serialized 1-in/2-out  6150 B
+SLH-DSA-128s       1-in/1-out  8300 WU =  2075.00 vB | 1-in/2-out  8472 WU =  2118.00 vB | serialized 1-in/2-out  8061 B
+Cross-check vs tradeoffs.md A10 (1-in/1-out): P2TR 442 (exact), stateful 1,160 (exact), ML-DSA-44 4,144 (exact), stateless 6,389 (exact).
+Cross-check vs Jakob post (1-in/2-out): P2TR 153.5 vB vs post ~154 (exact); stateful 333.0 vB vs post ~298 (post ~35 vB / 140 WU lower);
+  stateless 1,640.2 vB vs post ~1,605 (post ~35 vB / 141 WU lower).
+  The post's implied per-input witness is ~140 WU smaller than the
+  mailing-list model in both SHRINCS paths -- a script/control-block
+  assumption difference, not an arithmetic error. Tables below use
+  the mailing-list (tradeoffs.md) figures; using the post's figures
+  would raise SHRINCS throughput by ~10% (stateful) / ~2% (stateless).
+Bottom-up check: minimal witness = sig + 33 B control block + ~52 B
+  leaf script + 4 B prefixes = stateful 637 B vs mailing-list 784 B;
+  stateless 5,866 B vs 6,013 B. Residual ~147 WU in both cases;
+  mailing-list totals used (conservative = larger).
+
+=== (2) PAYMENTS PER BLOCK AND PER SECOND (1-in/2-out primary) ===
+tx/s uses the 600 s mean block interval.
+limit   4.0M WU  all-stateful   weight   1332.0 WU ->   3003 payments/block =   5.00 tx/s
+limit   4.0M WU  all-stateless  weight   6561.0 WU ->    609 payments/block =   1.01 tx/s
+limit   4.0M WU  50/50          weight   3946.5 WU ->   1013 payments/block =   1.69 tx/s
+limit   8.0M WU  all-stateful   weight   1332.0 WU ->   6006 payments/block =  10.01 tx/s
+limit   8.0M WU  all-stateless  weight   6561.0 WU ->   1219 payments/block =   2.03 tx/s
+limit   8.0M WU  50/50          weight   3946.5 WU ->   2027 payments/block =   3.38 tx/s
+limit  42.0M WU  all-stateful   weight   1332.0 WU ->  31531 payments/block =  52.55 tx/s
+limit  42.0M WU  all-stateless  weight   6561.0 WU ->   6401 payments/block =  10.67 tx/s
+limit  42.0M WU  50/50          weight   3946.5 WU ->  10642 payments/block =  17.74 tx/s
+-- 1-in/1-out cross-check (same limits/mixes) --
+limit   4.0M WU  all-stateful   weight   1160.0 WU ->   3448 payments/block =   5.75 tx/s
+limit   4.0M WU  all-stateless  weight   6389.0 WU ->    626 payments/block =   1.04 tx/s
+limit   4.0M WU  50/50          weight   3774.5 WU ->   1059 payments/block =   1.76 tx/s
+limit   8.0M WU  all-stateful   weight   1160.0 WU ->   6896 payments/block =  11.49 tx/s
+limit   8.0M WU  all-stateless  weight   6389.0 WU ->   1252 payments/block =   2.09 tx/s
+limit   8.0M WU  50/50          weight   3774.5 WU ->   2119 payments/block =   3.53 tx/s
+limit  42.0M WU  all-stateful   weight   1160.0 WU ->  36206 payments/block =  60.34 tx/s
+limit  42.0M WU  all-stateless  weight   6389.0 WU ->   6573 payments/block =  10.96 tx/s
+limit  42.0M WU  50/50          weight   3774.5 WU ->  11127 payments/block =  18.55 tx/s
+Reference: today's P2TR 1-in/2-out at 4M WU: 6514 payments/block = 10.86 tx/s.
+
+=== (3) WHY ~42M WU IS THE INTERESTING NUMBER ===
+SHRINCS-stateful   restores today's P2TR throughput at 1332/614 x 4M = 8.68M WU
+SHRINCS-stateless  restores today's P2TR throughput at 6561/614 x 4M = 42.74M WU
+So 8M WU ~= the stateful-restoration point (8.68M) and 42M WU ~= the
+stateless-restoration point (42.74M). 42M is the weight limit that
+lets an all-stateless SHRINCS network carry today's payment rate.
+1-in/1-out version of the same arithmetic: stateless restoration =
+  6389/442 x 4M = 57.82M WU;
+  the 42M figure belongs to the 1-in/2-out (payment + change) model.
+
+=== (4) BANDWIDTH PER NODE (full blocks, steady state) ===
+ASSUMPTIONS (stated): compact-block relay (BIP 152) is the norm, so a
+node downloads one compact sketch per block: 80 B header + 6 B short
+txid per tx + missing txs (assumed 2% of txs, fetched at full
+serialized size). The node relays the sketch to 8 full-relay peers
+(Bitcoin Core default: 8 outbound full-relay peers). Header
+announcements and tx relay are excluded (unchanged by block size).
+Full-block row = no-compact-blocks upper bound (new peer / IBD).
+limit   4.0M WU  all-stateful   n=  3003 sketch     71.7 KiB/block -> down    0.12 KiB/s, up    0.96 KiB/s, total    1.08 KiB/s | full-block download    4.50 KiB/s
+limit   4.0M WU  all-stateless  n=   609 sketch     76.8 KiB/block -> down    0.13 KiB/s, up    1.02 KiB/s, total    1.15 KiB/s | full-block download    6.10 KiB/s
+limit   4.0M WU  50/50          n=  1013 sketch     76.0 KiB/block -> down    0.13 KiB/s, up    1.01 KiB/s, total    1.14 KiB/s | full-block download    5.83 KiB/s
+limit   8.0M WU  all-stateful   n=  6006 sketch    143.3 KiB/block -> down    0.24 KiB/s, up    1.91 KiB/s, total    2.15 KiB/s | full-block download    9.00 KiB/s
+limit   8.0M WU  all-stateless  n=  1219 sketch    153.6 KiB/block -> down    0.26 KiB/s, up    2.05 KiB/s, total    2.30 KiB/s | full-block download   12.20 KiB/s
+limit   8.0M WU  50/50          n=  2027 sketch    151.9 KiB/block -> down    0.25 KiB/s, up    2.03 KiB/s, total    2.28 KiB/s | full-block download   11.66 KiB/s
+limit  42.0M WU  all-stateful   n= 31531 sketch    752.0 KiB/block -> down    1.25 KiB/s, up   10.03 KiB/s, total   11.28 KiB/s | full-block download   47.27 KiB/s
+limit  42.0M WU  all-stateless  n=  6401 sketch    806.5 KiB/block -> down    1.34 KiB/s, up   10.75 KiB/s, total   12.10 KiB/s | full-block download   64.07 KiB/s
+limit  42.0M WU  50/50          n= 10642 sketch    797.3 KiB/block -> down    1.33 KiB/s, up   10.63 KiB/s, total   11.96 KiB/s | full-block download   61.24 KiB/s
+Note: compact sketches stay small because missing-tx share is low;
+bandwidth scales ~linearly with tx count, not with witness bytes.
+
+=== (5) CHAIN GROWTH PER YEAR (full blocks) ===
+Block bytes = 80 B header + ~3 B tx-count varint + n x avg serialized
+tx size. 52,596 blocks/year. 1 GB = 1e9 bytes.
+limit   4.0M WU  all-stateful   block    2.77 MB ->   145.5 GB/year (0.14 TB/year)
+limit   4.0M WU  all-stateless  block    3.75 MB ->   197.0 GB/year (0.19 TB/year)
+limit   4.0M WU  50/50          block    3.58 MB ->   188.4 GB/year (0.18 TB/year)
+limit   8.0M WU  all-stateful   block    5.53 MB ->   290.9 GB/year (0.28 TB/year)
+limit   8.0M WU  all-stateless  block    7.50 MB ->   394.3 GB/year (0.39 TB/year)
+limit   8.0M WU  50/50          block    7.17 MB ->   376.9 GB/year (0.37 TB/year)
+limit  42.0M WU  all-stateful   block   29.04 MB ->  1527.4 GB/year (1.49 TB/year)
+limit  42.0M WU  all-stateless  block   39.37 MB ->  2070.5 GB/year (2.02 TB/year)
+limit  42.0M WU  50/50          block   37.62 MB ->  1978.9 GB/year (1.93 TB/year)
+Reference: today's chain grows ~50-80 GB/year (Spark/Lopp summaries,
+mid-2026: blockchain ~700 GB, +~12%/year). A 42M all-stateless chain
+grows ~2.1 TB/year -- roughly 25-40x today's rate in byte terms.
+
+=== (6) INITIAL SYNC TIME (incremental: one extra year of chain) ===
+REFERENCE MACHINE (published benchmark): Jameson Lopp 2025 tests,
+blog.lopp.net/2025-bitcoin-node-performance-tests (Dec 2025): Intel
+i7-8700, 6 cores (2018), 32 GB RAM, NVMe SSD; Bitcoin Core 30.0,
+assumevalid=0, to block 928,000: 12 h 7 min wall, 690 GB downloaded,
+3.238e9 ECDSA verifications at 5,130 ns each = 4.6 h pure-verify floor.
+MODEL: sync is verify-bound (Lopp: CPU-bound with assumevalid=0).
+SHA-256 compression rate ASSUMPTION (labelled, not measured): 10M
+compressions/s/core (640 MB/s single-core SHA-256, OpenSSL-class, no
+SHA-NI); 5 worker threads (Core default par = cores-1). Sensitivity
+at 5M and 50M comp/s/core shown. SHRINCS verify: stateful worst 509
+compressions, stateless 2,792 (RESEARCH-BASE); best case stateful 255.
+HONEST FLAG: RESEARCH-BASE also says SHRINCS is 4-16x faster PER BYTE
+than Schnorr verify. At 10M comp/s/core, stateful worst-case is
+509/10e6 = 50.9 us per sig = 93 ns/B vs Schnorr ~5.1 us/64 B = 80 ns/B
+-- i.e. NOT faster per byte at this rate. The 4-16x claim implies
+>= ~50M comp/s/core (SHA-NI-class). It is NOT independently
+reproduced here; the sensitivity columns bracket it.
+-- SHA-256 rate 5M compressions/s/core, 5 threads --
+  limit   4.0M WU  all-stateful      1.53M comp/block -> one extra year syncs in   0.89 h (   53.6 min)
+  limit   4.0M WU  all-stateless     1.70M comp/block -> one extra year syncs in   0.99 h (   59.6 min)
+  limit   4.0M WU  50/50             1.67M comp/block -> one extra year syncs in   0.98 h (   58.6 min)
+  limit   8.0M WU  all-stateful      3.06M comp/block -> one extra year syncs in   1.79 h (  107.2 min)
+  limit   8.0M WU  all-stateless     3.40M comp/block -> one extra year syncs in   1.99 h (  119.3 min)
+  limit   8.0M WU  50/50             3.35M comp/block -> one extra year syncs in   1.96 h (  117.3 min)
+  limit  42.0M WU  all-stateful     16.05M comp/block -> one extra year syncs in   9.38 h (  562.8 min)
+  limit  42.0M WU  all-stateless    17.87M comp/block -> one extra year syncs in  10.44 h (  626.6 min)
+  limit  42.0M WU  50/50            17.56M comp/block -> one extra year syncs in  10.26 h (  615.9 min)
+-- SHA-256 rate 10M compressions/s/core, 5 threads --
+  limit   4.0M WU  all-stateful      1.53M comp/block -> one extra year syncs in   0.45 h (   26.8 min)
+  limit   4.0M WU  all-stateless     1.70M comp/block -> one extra year syncs in   0.50 h (   29.8 min)
+  limit   4.0M WU  50/50             1.67M comp/block -> one extra year syncs in   0.49 h (   29.3 min)
+  limit   8.0M WU  all-stateful      3.06M comp/block -> one extra year syncs in   0.89 h (   53.6 min)
+  limit   8.0M WU  all-stateless     3.40M comp/block -> one extra year syncs in   0.99 h (   59.7 min)
+  limit   8.0M WU  50/50             3.35M comp/block -> one extra year syncs in   0.98 h (   58.7 min)
+  limit  42.0M WU  all-stateful     16.05M comp/block -> one extra year syncs in   4.69 h (  281.4 min)
+  limit  42.0M WU  all-stateless    17.87M comp/block -> one extra year syncs in   5.22 h (  313.3 min)
+  limit  42.0M WU  50/50            17.56M comp/block -> one extra year syncs in   5.13 h (  307.9 min)
+-- SHA-256 rate 50M compressions/s/core, 5 threads --
+  limit   4.0M WU  all-stateful      1.53M comp/block -> one extra year syncs in   0.09 h (    5.4 min)
+  limit   4.0M WU  all-stateless     1.70M comp/block -> one extra year syncs in   0.10 h (    6.0 min)
+  limit   4.0M WU  50/50             1.67M comp/block -> one extra year syncs in   0.10 h (    5.9 min)
+  limit   8.0M WU  all-stateful      3.06M comp/block -> one extra year syncs in   0.18 h (   10.7 min)
+  limit   8.0M WU  all-stateless     3.40M comp/block -> one extra year syncs in   0.20 h (   11.9 min)
+  limit   8.0M WU  50/50             3.35M comp/block -> one extra year syncs in   0.20 h (   11.7 min)
+  limit  42.0M WU  all-stateful     16.05M comp/block -> one extra year syncs in   0.94 h (   56.3 min)
+  limit  42.0M WU  all-stateless    17.87M comp/block -> one extra year syncs in   1.04 h (   62.7 min)
+  limit  42.0M WU  50/50            17.56M comp/block -> one extra year syncs in   1.03 h (   61.6 min)
+Baseline for scale: syncing the pre-SHRINCS history to block 928,000
+took 12.1 h wall on this machine (Lopp 2025). One extra SHRINCS-era
+year at 4M WU adds ~0.5 h at the central rate (0.1-1.0 h across the
+sensitivity range); at 42M stateless it adds ~10x that verify work,
+but still hours, not days -- because verify is ~50 us/sig, not seconds/sig.
+
+=== (7) WORST-CASE BLOCK VALIDATION TIME ===
+Same machine/rate assumptions as (6). Worst case = full block, every
+input uses the most expensive verify path (stateful 509 / stateless
+2,792 compressions). ECDSA reference: 6,514 P2TR txs/block x 5.13 us
+single-thread = 33.4 ms total CPU, ~6.7 ms wall on 5 threads.
+-- SHA-256 rate 5M comp/s/core, 5 threads --
+  limit   4.0M WU  all-stateful   n=  3003    1.53M compressions ->     61.1 ms/block
+  limit   4.0M WU  all-stateless  n=   609    1.70M compressions ->     68.0 ms/block
+  limit   4.0M WU  50/50          n=  1013    1.67M compressions ->     66.9 ms/block
+  limit   8.0M WU  all-stateful   n=  6006    3.06M compressions ->    122.3 ms/block
+  limit   8.0M WU  all-stateless  n=  1219    3.40M compressions ->    136.1 ms/block
+  limit   8.0M WU  50/50          n=  2027    3.35M compressions ->    133.8 ms/block
+  limit  42.0M WU  all-stateful   n= 31531   16.05M compressions ->    642.0 ms/block
+  limit  42.0M WU  all-stateless  n=  6401   17.87M compressions ->    714.9 ms/block
+  limit  42.0M WU  50/50          n= 10642   17.56M compressions ->    702.6 ms/block
+-- SHA-256 rate 10M comp/s/core, 5 threads --
+  limit   4.0M WU  all-stateful   n=  3003    1.53M compressions ->     30.6 ms/block
+  limit   4.0M WU  all-stateless  n=   609    1.70M compressions ->     34.0 ms/block
+  limit   4.0M WU  50/50          n=  1013    1.67M compressions ->     33.4 ms/block
+  limit   8.0M WU  all-stateful   n=  6006    3.06M compressions ->     61.1 ms/block
+  limit   8.0M WU  all-stateless  n=  1219    3.40M compressions ->     68.1 ms/block
+  limit   8.0M WU  50/50          n=  2027    3.35M compressions ->     66.9 ms/block
+  limit  42.0M WU  all-stateful   n= 31531   16.05M compressions ->    321.0 ms/block
+  limit  42.0M WU  all-stateless  n=  6401   17.87M compressions ->    357.4 ms/block
+  limit  42.0M WU  50/50          n= 10642   17.56M compressions ->    351.3 ms/block
+-- SHA-256 rate 50M comp/s/core, 5 threads --
+  limit   4.0M WU  all-stateful   n=  3003    1.53M compressions ->      6.1 ms/block
+  limit   4.0M WU  all-stateless  n=   609    1.70M compressions ->      6.8 ms/block
+  limit   4.0M WU  50/50          n=  1013    1.67M compressions ->      6.7 ms/block
+  limit   8.0M WU  all-stateful   n=  6006    3.06M compressions ->     12.2 ms/block
+  limit   8.0M WU  all-stateless  n=  1219    3.40M compressions ->     13.6 ms/block
+  limit   8.0M WU  50/50          n=  2027    3.35M compressions ->     13.4 ms/block
+  limit  42.0M WU  all-stateful   n= 31531   16.05M compressions ->     64.2 ms/block
+  limit  42.0M WU  all-stateless  n=  6401   17.87M compressions ->     71.5 ms/block
+  limit  42.0M WU  50/50          n= 10642   17.56M compressions ->     70.3 ms/block
+Even the worst case (42M all-stateless, slowest rate) validates in
+~0.7 s -- far inside the 600 s block interval. Validation time is NOT
+the binding constraint on bigger blocks; bandwidth, disk growth and
+UTXO-set I/O are. (A full worst-case analysis would also add UTXO
+cache misses; not modelled -- see MODEL-RESULTS.md.)
+
+########## model-intervals.py ##########
+=== (1) STALE / ORPHAN-BLOCK RATE ===
+DERIVATION: mining is a Poisson process with rate 1/T blocks/s. A
+block mined while the previous block is still propagating (duration
+t_prop) builds on a stale parent and is orphaned. P(stale) = P(at
+least one block arrival in t_prop) = 1 - exp(-t_prop/T). This is the
+standard Decker-Wattenhofer approximation; it ignores topology and
+assumes a single global propagation delay. Central t_prop = 2.5 s
+(KIT Oct 2026 90th percentile); sensitivity at 0.8 s (KIT median) and
+10 s (KIT slowest 1%). Pre-compact-block 2013 median was 6.5 s.
+T=600s (10 min): stale  t_prop=0.8s   0.13% | 2.5s   0.42% | 10s   1.65%  -> ~   0.6 stale blocks/day at 2.5 s
+T=300s (5 min): stale  t_prop=0.8s   0.27% | 2.5s   0.83% | 10s   3.28%  -> ~   2.4 stale blocks/day at 2.5 s
+T=120s (2 min): stale  t_prop=0.8s   0.66% | 2.5s   2.06% | 10s   8.00%  -> ~  14.8 stale blocks/day at 2.5 s
+T= 60s (1 min): stale  t_prop=0.8s   1.32% | 2.5s   4.08% | 10s  15.35%  -> ~  58.8 stale blocks/day at 2.5 s
+Reading: at 1-min intervals even the central 2.5 s propagation gives
+a ~4% stale rate -- ~10x today's ~0.4%; at 10 s propagation it is
+~15%. Stale rate, not validation, is the first cost of short intervals.
+
+=== (2) SELFISH-MINING PROFITABILITY THRESHOLD (Eyal-Sirer) ===
+Formula (Eyal & Sirer 2013, arXiv:1311.0243): selfish mining is
+profitable when alpha > (1-gamma)/(3-2*gamma), where alpha = attacker
+hashrate share, gamma = fraction of honest miners that mine on the
+attacker's block when a tie is announced. gamma=0: alpha > 1/3.
+gamma=1 (attacker always wins ties): profitable at any alpha > 0.
+The paper's countermeasure (random tie-breaking) would raise the
+gamma=0 threshold toward 1/4; Bitcoin Core still prefers first-seen,
+so it is NOT deployed -- threshold stays 1/3 at gamma=0.
+  gamma=0.00: threshold alpha > 33.3%
+  gamma=0.25: threshold alpha > 30.0%
+  gamma=0.50: threshold alpha > 25.0%
+  gamma=0.75: threshold alpha > 16.7%
+  gamma=1.00: threshold alpha > 0.0%
+How stale rate shifts it (APPROXIMATION, labelled, not in Eyal-Sirer):
+a stale rate s orphans honest blocks at rate s, which hands the
+attacker tie-wins it did not earn: gamma_eff ~= gamma + (1-gamma)*s.
+At gamma=0 with the central 2.5 s propagation:
+  T=600s: stale  0.42% -> gamma_eff 0.0042 -> threshold alpha > 33.3% (vs 33.3% at T=600 s, s~0)
+  T=300s: stale  0.83% -> gamma_eff 0.0083 -> threshold alpha > 33.2% (vs 33.3% at T=600 s, s~0)
+  T=120s: stale  2.06% -> gamma_eff 0.0206 -> threshold alpha > 33.1% (vs 33.3% at T=600 s, s~0)
+  T= 60s: stale  4.08% -> gamma_eff 0.0408 -> threshold alpha > 32.9% (vs 33.3% at T=600 s, s~0)
+Note: this approximation only counts the tie-break channel. Shorter
+intervals ALSO raise the attacker's absolute orphaning power (more
+blocks per unit time to withhold) and shrink the window for honest
+coordination; the true threshold falls further. Treat the numbers
+above as an upper bound on the threshold, i.e. optimistic for defence.
+
+=== (3) EXTRA DATA PER YEAR vs 10-MIN BASELINE ===
+Headers are 80 B/block regardless of weight. Per-block fixed overhead
+assumed: 80 B header + ~3 B tx-count varint + ~200 B coinbase tx
+(ASSUMPTION: coinbase ~200 B serialized) = 283 B/block. Transaction
+payload is EXCLUDED here (unchanged at fixed 4M WU limit).
+T=600s:     52596 blocks/year -> headers    4.21 MB/year (+  0.00 vs baseline), fixed overhead   14.88 MB/year (+  0.00)
+T=300s:    105192 blocks/year -> headers    8.42 MB/year (+  4.21 vs baseline), fixed overhead   29.77 MB/year (+ 14.88)
+T=120s:    262980 blocks/year -> headers   21.04 MB/year (+ 16.83 vs baseline), fixed overhead   74.42 MB/year (+ 59.54)
+T= 60s:    525960 blocks/year -> headers   42.08 MB/year (+ 37.87 vs baseline), fixed overhead  148.85 MB/year (+133.96)
+Headers alone: 4.2 MB/year at 10 min -> 42.1 MB/year at 1 min.
+That is small in absolute terms; the cost that matters is not bytes
+but block-processing frequency (validation, UTXO flushes, peer gossip)
+and the stale-rate / security effects in (1)-(2).
+
+=== (4) WHAT MUST CHANGE: ISSUANCE, DIFFICULTY, TIMELOCKS ===
+-- Issuance (21M cap, subsidy halving every 210,000 blocks) --
+Consensus rule (Bitcoin Core src/validation.cpp GetBlockSubsidy):
+subsidy starts 50 BTC, halves every 210,000 blocks; the 21M cap is
+the sum of the geometric series. The rule counts BLOCKS, not time.
+  T=600s: 210,000-block halvings arrive every 3.99 years; full 21M issued in ~131.8 years (vs ~132 years at 10 min)
+  T=300s: 210,000-block halvings arrive every 2.00 years; full 21M issued in ~65.9 years (vs ~132 years at 10 min)
+  T=120s: 210,000-block halvings arrive every 0.80 years; full 21M issued in ~26.4 years (vs ~132 years at 10 min)
+  T= 60s: 210,000-block halvings arrive every 0.40 years; full 21M issued in ~13.2 years (vs ~132 years at 10 min)
+  To preserve the issuance SCHEDULE at 1-min intervals, EITHER the
+  halving interval must scale x10 in blocks (2,100,000 blocks per
+  halving) OR the per-block subsidy must be divided by 10. Either is
+  a consensus change to the monetary policy -- the most political part
+  of a shorter-interval fork. Doing nothing issues all 21M by ~2040.
+-- Difficulty adjustment (retarget every 2,016 blocks) --
+Consensus rule (src/pow.cpp CalculateNextWorkRequired, chainparams):
+difficulty retargets every 2,016 blocks; nPowTargetTimespan = 14 days
+at 10-min intervals. The rule counts BLOCKS, not time.
+  T=600s: 2,016 blocks = 14.00 days between retargets (vs 14.0 days at 10 min)
+  T=300s: 2,016 blocks = 7.00 days between retargets (vs 14.0 days at 10 min)
+  T=120s: 2,016 blocks = 2.80 days between retargets (vs 14.0 days at 10 min)
+  T= 60s: 2,016 blocks = 1.40 days between retargets (vs 14.0 days at 10 min)
+  To keep a 2-week retarget cadence at 1-min intervals the window
+  must become 20,160 blocks. Side effect of NOT changing it: the
+  network re-targets 10x more often, so difficulty tracks hashrate
+  swings faster (less lag, more jitter); the 2016-block window also
+  becomes a much shorter sampling window for the same hashrate noise.
+-- Block-height timelocks (BIP 65 / 68 / 112 / 113) --
+nLockTime threshold 500,000,000: values below are BLOCK HEIGHTS, at or
+above are Unix timestamps (compared against median-time-past of the
+last 11 blocks, BIP 113). BIP 65 CLTV: absolute height/time lock in
+script. BIP 68: relative lock in nSequence, in blocks OR in 512-s
+units (16-bit value, max 65,535). BIP 112 CSV: script-level relative
+lock enforcing the BIP 68 value.
+TIME-based locks are unaffected in wall-clock terms. HEIGHT-based locks
+tick 10x faster at 1-min intervals -- every existing height-locked
+contract unlocks 10x earlier in wall time than its author intended:
+    144 blocks: T=600s   24.00 h | T=300s   12.00 h | T=120s    4.80 h | T=60s    2.40 h  <- Lightning-style CSV delay (144 blocks ~1 day today)
+   1008 blocks: T=600s  168.00 h | T=300s   84.00 h | T=120s   33.60 h | T=60s   16.80 h
+  65535 blocks: T=600s 10922.50 h | T=300s 5461.25 h | T=120s 2184.50 h | T=60s 1092.25 h  <- BIP-68 maximum (65,535 blocks)
+  Concrete breaks if heights are not rescaled x10: Lightning channel
+  CSV delays (commonly 144 blocks) shrink from ~1 day to ~2.4 hours
+  of dispute time; BIP-68 max relative lock shrinks from ~455 days to
+  ~45 days; any vault / inheritance / escrow contract written in
+  blocks matures early. Time-based BIP-68 locks (512-s units, max
+  65,535 x 512 s = ~388 days) keep their wall-clock meaning and are
+  the safe encoding under an interval change. Median-time-past (BIP
+  113) also compresses: its 11-block window covers ~110 min today,
+  ~11 min at 1-min intervals, weakening MTP as a timestamp-sanity
+  filter (timewarp sensitivity rises).
+-- Confirmation latency (for reference) --
+  T=600s: 1 confirmation ~10 min mean, 6 confirmations ~60 min mean (vs 60 min at 10 min)
+  T=300s: 1 confirmation ~5 min mean, 6 confirmations ~30 min mean (vs 60 min at 10 min)
+  T=120s: 1 confirmation ~2 min mean, 6 confirmations ~12 min mean (vs 60 min at 10 min)
+  T= 60s: 1 confirmation ~1 min mean, 6 confirmations ~6 min mean (vs 60 min at 10 min)
+
+########## onspend-intervals.py ##########
+=== (1) WPA cost and latency (reproduced from onspend-check.py) ===
+C_WPA = 3*2^16 + 1.20e6 = 1,396,608 Toffoli; t_WPA = 20.95 s (paper: ~21 s)
+prior best: 14 WPAs x 20.95 = 293.3 s (paper: 292 s)
+
+=== (2) Table 1 reproduction at T=600 s (paper's model) ===
+t= 292.00s  P(next block) =  61.5%   (paper: t=292 -> 61.4%, t=21 -> 96.6%)
+t=  20.86s  P(next block) =  96.6%   (paper: t=292 -> 61.4%, t=21 -> 96.6%)
+t=  21.00s  P(next block) =  96.6%   (paper: t=292 -> 61.4%, t=21 -> 96.6%)
+
+=== (3) Sensitivity, BTC T=600 s (paper's model) ===
+t=   21 s: P =  96.6%
+t=   60 s: P =  90.5%
+t=  120 s: P =  81.9%
+t=  272 s: P =  63.6%
+t=  292 s: P =  61.5%
+t=  600 s: P =  36.8%
+t= 1200 s: P =  13.5%
+t= 2100 s: P =   3.0%
+
+=== (4) NEXT-BLOCK vs SECOND-BLOCK confirmation, all intervals ===
+P_next   = exp(-t/T)                 (paper's model)
+P_second = exp(-t/T)*(1 + t/T)      (derived above: P(N(t) <= 1))
+-- attack latency t = 21 s --
+  T=600s (10 min): P_next   =  96.56%  | P_second =  99.94%
+  T=300s ( 5 min): P_next   =  93.24%  | P_second =  99.77%
+  T=120s ( 2 min): P_next   =  83.95%  | P_second =  98.64%
+  T= 60s ( 1 min): P_next   =  70.47%  | P_second =  95.13%
+-- attack latency t = 292 s --
+  T=600s (10 min): P_next   =  61.47%  | P_second =  91.38%
+  T=300s ( 5 min): P_next   =  37.78%  | P_second =  74.56%
+  T=120s ( 2 min): P_next   =   8.77%  | P_second =  30.13%
+  T= 60s ( 1 min): P_next   =   0.77%  | P_second =   4.52%
+Reading: at 10-min blocks the new 21 s attack already wins 96.6% of
+next-block races; shortening the interval to 1 min cuts that to
+70.5% -- but if the tx only confirms in the SECOND block, the attacker
+is back to 95.1% even at 1-min intervals. Shorter intervals help only
+txs that confirm in the very next block.
+
+=== (5) CHECK: Jakob post figures 70.5% and 95.1% at 1-min blocks ===
+Hypothesis H1: 70.5% = P_next(t=21, T=60) = exp(-21/60).
+  exp(-21/60) = 70.47%  -> MATCHES 70.5%
+Hypothesis H2: 95.1% = P_second(t=21, T=60) = exp(-21/60)*(1+21/60).
+  exp(-0.35)*1.35 = 95.13%  -> MATCHES 95.1%
+Exhaustive check: every (t, T, model) combination vs both figures:
+  70.5% = t=21s, T=60s, next-block model (70.47%)
+  95.1% = t=21s, T=60s, second-block model (95.13%)
+Other near-misses (within 1 pp) for 95.1%:
+VERDICT: both post figures REPRODUCE exactly under one consistent
+reading -- t = 21 s (the paper's new latency), T = 60 s (1-min blocks):
+70.5% is the NEXT-block figure and 95.1% is the SECOND-block figure.
+Note: 70.5% is also the paper's own DOGE row (T=60 s, t=21 s, Table 1:
+70.6% with the paper's truncation) -- the post's 'one-minute blocks'
+number is the same arithmetic as DOGE's row. No other (t, T, model)
+combination in the table yields either figure.
+
+=== (6) Same tables for the paper's other chains (cross-check) ===
+LTC T=150 s, DOGE T=60 s (paper Table 1 rows, extended to 2nd block):
+  LTC T=150s t= 21s: P_next =  86.94% | P_second =  99.11%
+  LTC T=150s t=292s: P_next =  14.27% | P_second =  42.06%
+  DOGE T= 60s t= 21s: P_next =  70.47% | P_second =  95.13%
+  DOGE T= 60s t=292s: P_next =   0.77% | P_second =   4.52%
+Paper Table 1 check: LTC t=292 -> 14.2% (recomputed 14.3%), t=21 -> 87.0% (recomputed 86.9%); DOGE t=292 -> 0.8% (recomputed 0.8%), t=21 -> 70.6% (recomputed 70.5%). All reproduce to <=0.1 pp.
+
+=== (7) What shortening the interval buys, and what it does not ===
+Attacker success (next-block, t=21 s): 600 s 96.6% -> 300 s 93.2% ->
+120 s 83.9% -> 60 s 70.5%. Halving the interval from 10 to 5 min buys only 3.4 pp; going to
+1 min buys 26 pp -- but ONLY for next-block txs. For second-block txs
+the 1-min figure is still 95.1%. And for the prior
+292 s attack, 1-min next-block success is 0.77% --
+shorter intervals DO crush the slow attack. The policy conclusion is
+asymmetric: interval shortening defends against slow attackers and
+barely dents a 21 s attacker unless confirmation is next-block.
+Caveats (from on-spend-quantum-check.md): the model assumes the victim
+tx is next-block-includable (fee high enough); a low-fee tx that waits
+D seconds hands the attacker P ~= 1 for t <= D. Post-processing
+success >=99% multiplies every figure by ~0.99 (immaterial).
