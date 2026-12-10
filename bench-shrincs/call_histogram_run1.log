@@ -1,0 +1,24 @@
+[stateful-min depth1] sig_len=548 calls=245 compressions=498
+  input   73 B x     1  (2 compr each)
+  input  102 B x   240  (2 compr each)
+  input  107 B x     1  (2 compr each)
+  input  116 B x     1  (2 compr each)
+  input  118 B x     1  (2 compr each)
+  input  598 B x     1  (10 compr each)
+
+[stateful-max depth255] sig_len=4619 calls=499 compressions=1006
+  input   73 B x     1  (2 compr each)
+  input  102 B x   240  (2 compr each)
+  input  107 B x     1  (2 compr each)
+  input  116 B x     1  (2 compr each)
+  input  118 B x   255  (2 compr each)
+  input  598 B x     1  (10 compr each)
+
+[stateless] sig_len=5777 calls=1603 compressions=3253
+  input   68 B x     1  (2 compr each)
+  input   98 B x     1  (2 compr each)
+  input  102 B x  1420  (2 compr each)
+  input  118 B x   175  (2 compr each)
+  input  246 B x     1  (4 compr each)
+  input  646 B x     5  (11 compr each)
+
