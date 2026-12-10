@@ -1,0 +1,39 @@
+== environment ==
+python: 3.12.3
+hashlib.sha256 backend: OpenSSL ?
+shrincs-bip dir: /tmp/shrincs-bip
+meta STATEFUL verify compressions min/max: 255 509
+meta STATELESS verify compressions min/max: 467 2792
+meta STATEFUL sig size depth1/depth255: 548 4619
+
+keygen (fresh os.urandom seed, UXMSS depth 255): 2.9 s  sk=82 B pk=48 B
+
+stateful sign state_ctr=0: 0.98 s  sig_len=548 B (expect 548)
+[stateful-min depth1] sig_len=548 B  n=200
+  median=1.569 ms  mean=1.574 ms  min=1.553 ms  p10=1.562 ms  p90=1.598 ms
+  median ns/byte = 2863.3  mean ns/byte = 2872.0
+  sha256 calls/verify = 245.0  compressions/verify = 498.0
+  spec-model compressions for this case: see meta (stateful 255..509, stateless <=2792)
+
+stateful sign state_ctr=255: 0.87 s  sig_len=4619 B (expect 4619)
+[stateful-max depth255] sig_len=4619 B  n=50
+  median=3.638 ms  mean=5.678 ms  min=3.251 ms  p10=3.272 ms  p90=9.319 ms
+  median ns/byte = 787.7  mean ns/byte = 1229.2
+  sha256 calls/verify = 499.0  compressions/verify = 1006.0
+  spec-model compressions for this case: see meta (stateful 255..509, stateless <=2792)
+
+stateless sign state_ctr=None: 12.61 s  sig_len=5777 B (expect 5777)
+[stateless] sig_len=5777 B  n=100
+  median=11.141 ms  mean=12.192 ms  min=10.921 ms  p10=11.017 ms  p90=15.182 ms
+  median ns/byte = 1928.5  mean ns/byte = 2110.4
+  sha256 calls/verify = 1633.0  compressions/verify = 3313.0
+  spec-model compressions for this case: see meta (stateful 255..509, stateless <=2792)
+
+== SHA-256 throughput calibration (hashlib / OpenSSL, single thread) ==
+  input    64 B:   1297.6 ns/call (2 compression(s)) ->   648.8 ns/compression
+  input   128 B:   1738.0 ns/call (3 compression(s)) ->   579.3 ns/compression
+  input  1024 B:   2132.8 ns/call (17 compression(s)) ->   125.5 ns/compression
+  1 MiB blocks: 0.60 GB/s  (1.74 ms per 1 MiB)
+
+wrote bench_shrincs_results.json
+DONE
