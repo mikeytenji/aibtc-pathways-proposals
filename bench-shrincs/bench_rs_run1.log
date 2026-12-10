@@ -1,0 +1,17 @@
+SHRINCS verify benchmark (Rust shrincs 0.2.0, crates.io), single-threaded
+fixtures: pk=48 B msg=32 B ctx=0 B sigs=548/4619/5777 B
+[stateful-min depth1 (Rust)] sig_len=548 B  n=20000
+  median=31457 ns (0.031 ms)  mean=32405 ns  min=30916 ns  p10=31367 ns  p90=31888 ns
+  median ns/byte = 57.4  mean ns/byte = 59.1
+  verifies/sec (median) = 31789
+[stateful-max depth255 (Rust)] sig_len=4619 B  n=20000
+  median=63285 ns (0.063 ms)  mean=66676 ns  min=61843 ns  p10=62904 ns  p90=72289 ns
+  median ns/byte = 13.7  mean ns/byte = 14.4
+  verifies/sec (median) = 15802
+[stateless (Rust)] sig_len=5777 B  n=2000
+  median=194241 ns (0.194 ms)  mean=202803 ns  min=193390 ns  p10=193731 ns  p90=215223 ns
+  median ns/byte = 33.6  mean ns/byte = 35.1
+  verifies/sec (median) = 5148
+native Rust keygen (UXMSS depth 255): 54.185544ms
+native Rust round-trip: keygen+sign+verify OK (548/4619/5777 B sigs)
+CROSS-VALIDATION: Rust crate verifies all Python-reference fixtures.
