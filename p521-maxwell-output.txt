@@ -1,0 +1,72 @@
+== (a) P2MR single-key leaf, depth 1 ==
+scheme                     sig+key B  wit B 1in1out vB 1in2out vB marginal in vB
+secp256k1 Schnorr                 96    136     128.00     171.00          75.00
+P-521 (raw r||s)                 199    239     153.75     196.75         100.75
+P-521 (DER, typical)             206    246     155.50     198.50         102.50
+P-521+k1 hybrid (raw)            296    339     178.75     221.75         125.75
+SHRINCS stateful min             595    637     253.25     296.25         200.25
+SHRINCS stateful max            4666   4708    1271.00    1314.00        1218.00
+SHRINCS stateless               5824   5866    1560.50    1603.50        1507.50
+
+Maxwell ratio check (sig+key bytes, his basis):
+  P-521/k1        = 2.07x   (claim ~2x)
+  hybrid/k1       = 3.07x   (claim ~3x)
+  stateless/P-521 = 29.27x   (claim ~29x)
+  stateless/hyb   = 19.75x   (claim ~20x)
+Same comparisons as 1-in-2-out spend vbytes (what blocks price):
+  P-521/k1 1.15x | hybrid/k1 1.30x | stateless/P-521 8.15x | stateless/hybrid 7.23x
+As marginal (batched) input vbytes:
+  stateless/P-521 14.96x | stateless/hybrid 11.99x | stateless/k1 20.10x
+
+== (b) capacity / migration ==
+first-migration cost per UTXO (old-key input + P2MR output): 100.75 vB, leaf-independent
+  migrate all 159.6M       at  10% of block space:   1116.6 days
+  migrate all 159.6M       at  25% of block space:    446.7 days
+  migrate all 159.6M       at  50% of block space:    223.3 days
+  migrate all 159.6M       at 100% of block space:    111.7 days
+  migrate >=0.01 BTC 17.1M at  10% of block space:    119.6 days
+  migrate >=0.01 BTC 17.1M at  25% of block space:     47.9 days
+  migrate >=0.01 BTC 17.1M at  50% of block space:     23.9 days
+  migrate >=0.01 BTC 17.1M at 100% of block space:     12.0 days
+
+ongoing traffic today ~648,000 tx/day; if every payment were 1-in-2-out in scheme X:
+  secp256k1 Schnorr          needs   0.77x ALL block space
+  P-521 (raw r||s)           needs   0.89x ALL block space
+  P-521+k1 hybrid (raw)      needs   1.00x ALL block space
+  SHRINCS stateful min       needs   1.33x ALL block space
+  SHRINCS stateless          needs   7.22x ALL block space
+
+crowding-out: 500k ongoing payments/day (1-in-2-out) + migration of 159.6M UTXOs
+  ongoing=P-521 (raw r||s)           0.68x block space -> migration done in 352 days
+  ongoing=P-521+k1 hybrid (raw)      0.77x block space -> migration done in 485 days
+  ongoing=SHRINCS stateful min       1.03x block space -> migration starves (fees ration both)
+  ongoing=SHRINCS stateless          5.57x block space -> migration starves (fees ration both)
+
+stateless share of 500k payments/day that saturates all block space (rest P-521): 6.5%
+
+double migration (migrate to stateless now, re-migrate to P-521 later):
+  17.1M >=0.01 BTC: second hop costs 179.0 full-block days (extra vs having P-521 first time: 167.1 days)
+  159.6M all: second hop costs 1670.8 full-block days (extra vs having P-521 first time: 1559.1 days)
+
+== (c) small outputs: fee > output value thresholds (sats) ==
+scheme                        10 sat/vB    50 sat/vB   200 sat/vB   (1-in-1-out spend)
+secp256k1 Schnorr                 1,280        6,400       25,600
+P-521 (raw r||s)                  1,538        7,688       30,750
+P-521 (DER, typical)              1,555        7,775       31,100
+P-521+k1 hybrid (raw)             1,788        8,938       35,750
+SHRINCS stateful min              2,532       12,662       50,650
+SHRINCS stateful max             12,710       63,550      254,200
+SHRINCS stateless                15,605       78,025      312,100
+                              10 sat/vB    50 sat/vB   200 sat/vB   (marginal batched input)
+secp256k1 Schnorr                   750        3,750       15,000
+P-521 (raw r||s)                  1,008        5,038       20,150
+P-521 (DER, typical)              1,025        5,125       20,500
+P-521+k1 hybrid (raw)             1,258        6,288       25,150
+SHRINCS stateful min              2,002       10,012       40,050
+SHRINCS stateful max             12,180       60,900      243,600
+SHRINCS stateless                15,075       75,375      301,500
+
+Galaxy buckets: 159.6M UTXOs; 17.1M hold >=0.01 BTC (1,000,000 sats) = 99.6% of BTC;
+so 142.5M UTXOs hold <0.01 BTC, together ~0.4% of ~20.1M BTC = ~80,400 BTC.
+Even stateless at 200 sat/vB (1-in-1-out) costs < 1,000,000 sats, so the >=0.01 BTC
+bucket is never stranded by fees alone; the stranded set lives inside the 142.5M.
