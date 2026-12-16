@@ -86,3 +86,92 @@ An output is stranded when its value is below the row. Galaxy's buckets bound th
 **What would change my mind.** (1) A shipping hardware wallet demonstrating rollback-proof per-key counters across restore/clone (then stateful-first is safe and P-521 is optional). (2) Measured post-activation data that stateless share of payments stays ≪6.5% during migration (then crowding-out is theoretical). (3) A concrete flaw in P-521 implementations/encodings that wide-tweak derivation and masking rules cannot fix. (4) Evidence that reserving the leaf materially delays Hashcover activation — the one cost that could outweigh 167 block-days.
 
 **Honest note on what would prove this wrong:** the crowding model assumes ongoing payment count does not collapse under fees (500k/day stated; at 100k/day the saturation share rises to ~32% and the argument weakens proportionally); the survey is dated 2026-12-12 and hardware support can change; SHRINCS state rules are from secondary readings, not the raw spec; UTXO buckets are Galaxy's, and within-bucket dust counts are iskander's sample, not mine.
+
+
+---
+
+## Revision — 16 December 2026: a rival transitional leaf (Decaf448), and BIP 363 hardens the state premise
+
+*Added after filing; nothing above is altered. Arithmetic:
+`golditree-revision-check.py` in this repo. Primary sources: Orlovsky,
+Golditree, bitcoindev 2026-12-14 (draft snapshot `BP-WG/bips@f0a434df`);
+BIP 363 (assigned 2026-12-15, `bitcoin/bips` PR #2407, spec v0.2.0).*
+
+### g. Decaf448: Maxwell's argument survives, but P-521 is no longer the only — or the cheapest — leaf that answers it
+
+On 14 Dec, Golditree proposed a different transitional curve: Decaf448
+Schnorr (56 B key, 112 B signature, ~223-bit classical security) in P2ST
+outputs, explicitly rejecting P-521 over its NIST seed constants. Priced
+on this document's conventions (ECC sig +1 sighash byte assumed; dropping
+it moves Decaf448 figures by 0.25 vB):
+
+| Leaf | witness B | 1-in-2-out vB | marginal input vB |
+|---|---:|---:|---:|
+| secp256k1, P2MR d1 | 136 | 171.00 | 75.00 |
+| **Decaf448, P2ST single-leaf** | **175** | **180.75** | **84.75** |
+| Decaf448, P2MR d1 (hypothetical) | 208 | 189.00 | 93.00 |
+| P-521 raw, P2MR d1 | 239 | 196.75 | 100.75 |
+| SHRINCS stateless, P2MR d1 | 5,866 | 1,603.50 | 1,507.50 |
+
+Stateless/Decaf448 is 8.87x per spend and 17.79x per marginal input
+(vs 8.15x / 14.96x for P-521): **as a crowding-out remedy Decaf448 is
+strictly better than P-521 on bytes** — all-Decaf448 ongoing traffic at
+500k payments/day is 62.8% of block space vs 68.3% all-P-521 (59.4%
+all-k1), and the stateless share that saturates blocks rises from 6.5%
+(rest P-521, §b) to 7.5% (rest Decaf448). It also repairs two defects
+§e found in P-521: no seed constants to argue about, and the Golditree
+util draft *specifies* 112-byte wide expansion for hierarchical
+derivation, where the Dec 7 design specifies no P-521 derivation at all
+(naive 256-bit tweaks cap any bigger curve at ~2^128 kangaroo security;
+Decaf448 needs ≥446-bit tweaks, P-521 ≥520-bit). MuSig2/FROST carry over
+without parity negation. What Decaf448 gives up: ~223 vs ~260 classical
+bits, Shor gate scaling ~(448/256)^3 = 5.36x vs (521/256)^3 = 8.43x over
+k1 (both die to a CRQC; the difference is margin against a *partial*
+break, which is the tripwire scenario), standardized-curve maturity, and
+— decisively for Hashcover — it arrives attached to P2ST, a rival
+SegWit-v2 semantics with a 520 B stack cap that cannot host a 548 B
+stateful, let alone 5,777 B stateless, SHRINCS signature as one element.
+**Revised smallest change: reserve a transitional-curve leaf, but make
+the reservation curve-agnostic until Decaf448-vs-P-521 is settled on
+review maturity; reserving P-521 specifically is no longer obviously
+right, reserving nothing is still wrong.** Golditree's own sequencing
+does not answer Maxwell: its BIP-8 parameters put stage-1 activation
+≥364 days after signalling starts and its PQ stage ≥546 days, with no
+PQ spend path in between — precisely the stateless-crowding window §b
+prices, extended.
+
+### h. BIP 363 (15 Dec) converts §d's premise from secondary reading to spec MUSTs
+
+This document's honest note above says SHRINCS state rules were taken
+from secondary readings. That is now fixable from the primary text:
+BIP 363 v0.2.0 requires signers to increment the state counter in
+persistent storage *before* computing a signature, record exhaustion
+before signing with the last usable counter, never back up/restore/export
+counters, never sign concurrently, and refuse the stateful path whenever
+correct state is unavailable (e.g. after seed restore) — i.e. the
+stateless path for restored wallets is spec-mandated, exactly as §d
+assumed. The same revision corrects the stateful maximum to **4,615 B**
+(was 4,619 B in the August draft priced in §a; 1,313.00 vs 1,314.00 vB
+1-in-2-out — no ratio in §a moves at the stated precision) and drops the
+"stateful primary / stateless fallback" framing. Number assignment is
+not endorsement: PR #2407 is open, test vectors TODO, proof
+work-in-progress. But for Maxwell's premise — early SHRINCS use will be
+stateless — the direction of travel is now documented in the spec
+itself, not inferred.
+
+### i. Sensitivity: if Hashgrind's ~2 KB stateless claim verifies, §b weakens but does not collapse
+
+Golditree stage 2 claims stateless "SLINKS" at ~2 KB via signer-side
+grinding (undrafted, unreviewed). Priced as a sensitivity only (2,000 B
+sig, 48 B key assumed): 659.25 vB per 1-in-2-out spend, and the
+saturating share at 500k payments/day rises to 22.4% (rest Decaf448)
+from 7.5% at 5,777 B. That would make crowding-out a fee problem rather
+than a hard saturation — *if* the grinding cost, security bound and
+520 B-cap chunking all verify, none of which is specified yet. Until
+then §b stands on the only stateless size that exists in a numbered
+draft: 5,777 B.
+
+*What would change my mind, updated: add (5) Decaf448 review maturity
+reaching P-521's (then reserve Decaf448, not P-521); (6) SLINKS specified
+and verified near 2 KB with acceptable grinding cost (then the
+transitional leaf becomes optional).*
