@@ -385,3 +385,16 @@ saturating stateless share at 500k payments/day rises from 7.5% to
 22.4%, rest-Decaf448 basis — see script). If Hashgrind specifies chunking
 and SLINKS verifies, R3 weakens and R6(1) flips toward Golditree's
 sequencing.*
+
+### R7. Correction to §2's binding-constraint claim (reviewer-identified, accepted)
+
+§2 prices migration throughput at post-quantum signature sizes. That is
+wrong for the first move: a migration spend is signed with the *old*
+classical key into a P2MR output (~110 vB per UTXO on our migration
+proposal's central model), so signature size does not set migration
+speed — it sets *steady-state* capacity and crowding-out after
+migration, which is where the 16.5d-vs-72.8d contrast in the original
+Lead actually belongs. The interaction chain survives with the link
+relabelled: bytes-per-spend binds the post-migration fee market and
+therefore whether a legacy sunset date is credible, not the physical
+move itself. R2's allocation contention is unaffected.
