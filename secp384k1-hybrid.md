@@ -95,3 +95,69 @@ Check log: `secp384k1-check.log` (same directory as the script in the author's w
 ## Sources
 
 [1] Roasbeef/secp384k1 (Finney-384), `https://github.com/Roasbeef/secp384k1` — README (parameters, sizes, Go benchmarks), curve page `docs/wiki/curves/secp384k1.md` (parameters, twist, embedding degree, `n − 1` factorisation), `docs/wiki/verification/lean-proofs.md` (what Lean proves/does not prove, `n − 1` factorisation), `docs/wiki/verification/status.md` (verification matrix), `docs/wiki/open-questions.md` (gaps: constant-time unmeasured, no outside review, no test vectors, `m` primality not in Lean), `docs/wiki/concepts/twist-security.md` (cofactor floor of 3), `docs/wiki/implementation/benchmarks.md` (M4 Max timings), `verify.gp` (PARI/GP checks, read not run). [2] BIP-360, `https://bip360.org/bip360.html` (P2MR; SegWit v2, `bc1z`, 32-byte root, no key path; merged Feb 2026). [3] BIP-361 text, `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0361.mediawiki` (Lopp et al.; Phase A 160,000 blocks ~3y, Phase B flag-day ~5y, rescue protocol in current text). [4] NIST FIPS 204 (Aug 2024) — ML-DSA-44 sizes (pk 1,312 B, sig 2,420 B); NIST FIPS 205 (Aug 2024) — SLH-DSA-SHA2-128s (pk 32 B, sig 7,856 B); NIST SP 800-57 Pt 1 Rev. 5, Table 2 — 128-bit security for 256–383-bit ECC, 192-bit for 384–511-bit ECC. [5] SHRINCS draft spec, `https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md` — stateful 548 B / stateless 5,777 B signatures, 48 B public key. [6] Roetteler, Naehrig, Svore & Lauter, *Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms*, ASIACRYPT 2017, arXiv:1706.06752 — `9n + 2⌈log₂n⌉ + 10` qubits, `448n³log₂n + 4090n³` Toffoli gates; simulated P-256: 2,330 qubits, 1.26×10¹¹ Toffoli. [7] Babbush et al., *Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities*, 30 Mar 2026, PRX Quantum 7, 031001 — secp256k1: ≤1,200 logical qubits / ≤90M Toffoli, or ≤1,450 / ≤70M; under 500,000 physical qubits, 18–23 min per key. [8] Joint statement by nine developers, 3 Dec 2026 (Delving Bitcoin, Wuille) — drafting by end Jan 2027. [9] Muneeb Ali, Token2049 Singapore keynote, 8 Oct 2026 — primary transcript (video 5MN4mcdfdbc): capacity "slashed by up to 97%"; "~10%" is the Stacks press-release figure. [10] House research base (`RESEARCH-BASE.md`) and house signatures proposal (`signatures.md`, Lead `lead_0mxatlgmbbc8ca8f60fc93296`) — P2MR + SHRINCS-first, no hybrid signature, sizes and throughput figures. **Unverified — omitted:** the DLEQ range-proof overhead (§A8); any secp384k1 deployment, adoption, or outside review; absolute Go-vs-libsecp256k1 verify latencies on one machine (§C3).
+
+
+---
+
+## Revision — 16 December 2026: Decaf448 enters the bigger-curve comparison
+
+*Added after filing; nothing above is altered. Arithmetic:
+`golditree-revision-check.py` in this repo. Primary sources: Orlovsky,
+Golditree, bitcoindev 2026-12-14 (draft snapshot `BP-WG/bips@f0a434df`,
+incl. `bip-schnorr448util.md`); BIP 363 assigned 2026-12-15.*
+
+This document shelved Finney-384 as the classical half of a hybrid and
+kept secp256k1. On 14 Dec a second bigger-curve candidate appeared with
+published drafts — Decaf448 (Golditree) — so the shelving verdict must
+now survive a three-way comparison, not a two-way one. Priced on the
+same conventions as our P-521 check (P2MR depth-1 leaf; ECC sig +1
+sighash byte assumed for Decaf448):
+
+| Curve | key / sig B | classical | 1-in-2-out vB | marginal vB | Shor scaling vs k1 |
+|---|---:|---:|---:|---:|---:|
+| secp256k1 | 32 / 64 | ~2^128 | 171.00 | 75.00 | 1.00x |
+| Finney-384 | 49 / 96 | ~2^192 | 183.25 | 87.25 | 3.38x |
+| Decaf448 (P2MR leaf) | 56 / 112 | ~2^223 | 189.00 | 93.00 | 5.36x |
+| Decaf448 (P2ST single-leaf) | 56 / 112 | ~2^223 | 180.75 | 84.75 | 5.36x |
+| P-521 | 67 / 132 | ~2^260 | 196.75 | 100.75 | 8.43x |
+
+Three findings. **(1) Finney-384 is dominated on the security-per-byte
+frontier it was proposed for.** For +3.1% spend vbytes over Finney-384
+(189.00 vs 183.25, same carrier), Decaf448 buys +31 classical bits
+(223 vs 192) and 1.59x the Shor gate scaling; in its native P2ST
+carrier it is outright cheaper than Finney-384 in P2MR (180.75 vB)
+because single-leaf trees need no control block. Finney-384's remaining
+edges are real but narrow: same `b = 7` Koblitz form and GLV endomorphism
+as secp256k1 (code reuse), and the Lean proof work this document
+audited. **(2) The derivation objection that helped shelve Finney-384
+does not apply to Decaf448 as drafted.** A naive 256-bit BIP32 tweak
+caps any bigger curve at ~2^128 kangaroo security; Golditree's util
+draft specifies 112-byte wide expansion for hierarchical derivation
+(≥446-bit tweaks are what Decaf448 needs), hedged deterministic nonces
+with wide scalar expansion, and no parity negation, so MuSig2/FROST
+carry over directly. Finney-384 still has no specified derivation or
+DLEQ mapping (see §C4). **(3) Decaf448's weaknesses are the mirror of
+Finney-384's strengths:** a cofactor-4 curve mapped to prime order via
+RFC 9496 (newer, less implementation history than a short-Weierstrass
+Koblitz curve), no constant-time production implementation in Bitcoin
+libraries, no outside review of the Golditree drafts as of this writing,
+and it arrives bundled with a rival SegWit-v2 output type (P2ST,
+`Replaces: 360`) whose 520 B stack cap cannot host BIP 363 SHRINCS
+signatures (548 B minimum) — so adopting Decaf448 *as Golditree
+specifies it* means adopting a carrier that excludes the PQ scheme,
+whereas a Decaf448 leaf inside P2MR (189.00 vB row above) does not.
+
+**Revised verdict: shelve Finney-384 still — now because Decaf448
+dominates it, not only because secp256k1 suffices.** If a bigger
+classical curve is ever reserved as a transitional/hybrid leaf, the
+candidate to beat is Decaf448-in-P2MR, and the burden of proof shifts to
+its review maturity and constant-time implementations. Keeping
+secp256k1 as the classical half remains correct until that proof exists:
+223 classical bits do not help against the quantum adversary the hybrid
+exists for, and Golditree's own deployment arithmetic (≥364 days to
+stage-1 activation after signalling starts, ≥546 days to any PQ opcode)
+shows the bigger-curve-first sequence spending the migration window on
+the wrong threat. BIP 363's assignment (15 Dec, spec v0.2.0, stateful
+max corrected to 4,615 B) does not change any number above; it does
+confirm the PQ half of the hybrid now has a numbered draft while both
+bigger curves remain unnumbered.
