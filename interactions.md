@@ -249,3 +249,139 @@ I would change the house default leaf from SHRINCS-stateful-first to **ML-DSA-44
 12. Pathways bounty `mxanintqe19dc38968c5` — "Map how Bitcoin's post-quantum proposals interact across the five Pathways cases" (task definition; five cases: signatures, migration, legacy, no-fork, tradeoffs).
 
 *Lead filed from this proposal (case: tradeoffs) — see `../leads/interactions-lead.json` for the ready-to-POST `/api/leads/prepare` payload; the Lead id will be recorded here once the coordinator files it.*
+
+
+---
+
+## Revision — 16 December 2026: an eleventh pathway (Golditree) and SHRINCS becomes BIP 363
+
+*Added after filing; nothing above is altered. Both items post-date the
+original document (5 Dec) and every Lead this author filed. Arithmetic:
+`golditree-revision-check.py` in this repo (run it; conventions match
+`p521-maxwell-check.py`). Sources are primary: Orlovsky's bitcoindev post
+of 2026-12-14 and the immutable draft snapshot it links
+(`BP-WG/bips@f0a434df`), and BIP 363 as assigned 2026-12-15
+(`bitcoin/bips` PR #2407, spec v0.2.0 dated 2026-12-10).*
+
+### R1. Golditree is a genuinely distinct eleventh route, not a variant of §1.3/§1.5
+
+Golditree (Maxim Orlovsky, LNP/BP Labs, bitcoindev 2026-12-14; six draft
+BIPs + BIP-54, no PR yet against `bitcoin/bips`, no replies on the list
+thread as of this writing) proposes: **P2ST** SegWit-v2 outputs
+(`OP_2 <32-byte script-tree root>`, header literally `Replaces: 360`),
+**Decaf448** Schnorr in LeafScript (56 B keys, 112 B signatures, ~223-bit
+classical security, RFC 9496 prime-order group), secp256k1 retained in the
+same script layer, atomic BIP-54 consensus cleanup, and a second fork
+("Hashgrind", ~6 months later) adding hash-based opcodes (stateless
+"SLINKS" claimed ~2 KB via signer grinding; stateful "SPRINGS") under the
+same addresses. No freeze, no tripwire, no sunset: legacy outputs stay
+spendable indefinitely. Its stated assumption 1 is explicit: no
+cryptographically relevant quantum computer in 2027, so classical
+hardening first, post-quantum second. That ordering — bigger curve now,
+hash signatures later, coercion never — is not any of the ten routes in
+§1: it is the mirror image of the Dec 7 design (SHRINCS mandatory now,
+P-521 optional) and of Hashcover (SHRINCS only, curve later).
+
+### R2. The binding interaction is SegWit version 2 itself: P2MR and P2ST cannot both have it
+
+P2MR (BIP-360) and P2ST are the *same scriptPubKey* — `OP_2` plus a
+32-byte root — with different spend semantics: tapscript leaves + control
+block + annex + leaf version + depth ≥ 1 (P2MR) versus LeafScript +
+bare Merkle path + no annex/leaf-version + single-leaf trees allowed
+(P2ST), and different tree hashing (taproot tagged hashes versus
+`ScriptLeaf`/`ScriptBranch` lexicographic hashing). Whichever activates
+first *defines* what a v2 output means; the other must take v3+ or a
+different program length, and every wallet, PSBT and address encoder built
+for the loser is wrong. Golditree's own deployment draft concedes the
+point ("coordinates SegWit v2 witness-version allocation") and its
+address draft (Baid64) would replace bech32m `bc1z` entirely — so the
+wallet-gating work the no-fork case has been accumulating for `bc1z`
+does not transfer. Priced: the P2ST single-leaf witness for a Decaf448
+spend is 175 B (180.75 vB 1-in-2-out) versus 208 B (189.00 vB) for the
+same leaf at P2MR depth 1 — an 8.25 vB saving that is real but is bought
+with a second, incompatible definition of v2. **Interaction verdict
+(signatures × tradeoffs): the scarcest resource in this design space is
+no longer signature bytes; it is the v2 allocation and the activation
+slot, and three designs (Dec 7, Hashcover, Golditree) now contend for
+both.** Any pathway comparison that prices leaves without pricing the
+allocation fight is incomplete — including §2 above, which this revision
+corrects.
+
+### R3. P2ST as specified cannot carry BIP 363 SHRINCS; the 520-byte cap is the fault line
+
+P2ST restores pre-Taproot bounds before script decoding: script ≤ 10,000 B
+and **every remaining witness element ≤ 520 B**. BIP 363's smallest
+stateful signature is 548 B (28 B over) and the stateless signature is
+5,777 B (11.1 stack items if chunked). So Golditree stage 1 is
+structurally incapable of hosting the scheme the other two designs are
+built around; stage 2 must either chunk signatures across stack items
+(new sighash/commitment rules, unspecified) or deliver SLINKS/SPRINGS at
+sizes that fit. Conversely Dec 7/Hashcover raise the cap to ~6,000 B,
+which Golditree calls a size-check bypass. This is a clean, checkable
+incompatibility, not a taste difference: **cap-520 and cap-6000 designs
+cannot share a leaf layer**, so "reserve the opcode, decide later" only
+works inside one cap regime. (Migration × signatures: a coin migrated to
+P2ST in stage 1 that later needs a BIP-363-style stateless spend must
+migrate *again* to whatever output type hosts it, unless Hashgrind's
+chunking is specified and reviewed first.)
+
+### R4. Deployment arithmetic: Golditree's own BIP-8 parameters put its PQ stage ≥546 days after signalling starts
+
+As specified: 13 retarget periods (26,208 blocks ≈ 182 days) of
+signalling at ≥95%, `minimum_activation_height = timeoutheight + 26,208`,
+so earliest activation is startheight + 52,416 blocks ≈ **364 days after
+signalling starts, even if the first period locks in** — the wait is
+structural, not a reward for slow signalling. Add stage 2 "~6 months
+later" and the first post-quantum opcode arrives **≥546 days after
+signalling starts**, before counting drafting/review of six BIPs, the
+BIP-54 bundle's own review surface, or a FAILED first attempt
+(`lockinontimeout = false`). Against Ali's 2+2-year clock (§1.2) that
+consumes most of the "2 years to upgrade" leg delivering a *classical*
+curve; against the Corallo group's end-Jan-2027 drafting target (§1.1),
+Golditree is simultaneously ahead (drafts published 14 Dec) and behind
+(no `bitcoin/bips` PR, no Core code, reference implementation "WIP" in
+the P2ST draft itself). Tradeoffs verdict unchanged in direction,
+sharpened in magnitude: sequencing, not cryptography, is Golditree's
+cost.
+
+### R5. BIP 363 changes §1.5's status, and one number
+
+SHRINCS was assigned **BIP 363 on 2026-12-15** (editor Jon Atack; PR
+#2407 still open/unmerged; status Draft; cryptography only — no consensus
+or script rules, so a carrier BIP is still required). Spec v0.2.0
+(2026-12-10) corrects the stateful maximum this repo priced from the
+August draft: **4,615 B, not 4,619 B** (−1.00 vB on a 1-in-2-out spend;
+no conclusion moves). More consequentially, v0.2.0 states the state rules
+as MUSTs in the spec itself — increment the counter in persistent storage
+*before* computing a signature, record exhaustion before signing with the
+last counter, refuse the stateful path after any restore — and removes
+the "stateful primary / stateless fallback" framing. That strengthens
+the interactions in §3 that run through restore-driven stateless spends:
+the expensive path is now spec-mandated behaviour for restored wallets,
+not a wallet-vendor choice. Test vectors are still TODO and the security
+proof is still work-in-progress, so §1.5's maturity caveats stand.
+
+### R6. What this changes in the house pathway — and what it does not
+
+Unchanged: P2MR + SHRINCS-first, exposed-first migration, BIP-361 ladder.
+Changed: (1) the transitional-curve leaf, if reserved, should be priced
+against Decaf448 (180.75 vB in P2ST, 189.00 vB as a hypothetical P2MR
+leaf) and not only P-521 (196.75 vB) — Decaf448 is smaller, has no NIST
+seed constants, specifies wide (112-byte) derivation, and carries
+MuSig2/FROST over without parity bookkeeping, at the cost of 223 vs
+~260 classical bits and a far younger implementation base; (2) the
+legacy case must now argue against an explicit no-coercion competitor
+with published drafts, not only against "do nothing" (§1.10) — Golditree
+is what §1.10 looks like with engineering behind it, and its weakness is
+R3/R4 (no PQ spend path for ≥546 days after signalling, cap-520
+incompatibility), not absence of a plan; (3) the no-fork case gains a
+concrete duty: wallets must not treat `bc1z`/v2 as a settled format while
+two incompatible v2 semantics are live proposals.
+
+*Honest limits: Golditree is two days old, unreviewed, and may be
+withdrawn or merged into the other designs; SLINKS ~2 KB is an
+undrafted claim priced here only as a sensitivity (at 2,000 B sig the
+saturating stateless share at 500k payments/day rises from 7.5% to
+22.4%, rest-Decaf448 basis — see script). If Hashgrind specifies chunking
+and SLINKS verifies, R3 weakens and R6(1) flips toward Golditree's
+sequencing.*
